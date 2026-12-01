@@ -21,8 +21,9 @@ use crate::{AppState, today};
 
 type Page = AppResult<Html<String>>;
 
-/// Tope del archivo de la foto. Se reduce a 640 px antes de guardarla.
-const MAX_UPLOAD: usize = 8 * 1024 * 1024;
+/// Tope del formulario con la foto. Se reduce a 640 px antes de guardarla.
+/// Vercel corta los cuerpos sobre 4,5 MB; el navegador achica antes las fotos grandes (static/app.js).
+const MAX_UPLOAD: usize = 4 * 1024 * 1024;
 
 pub fn router(state: AppState) -> Router {
     Router::new()
@@ -940,7 +941,7 @@ async fn upload_image(State(st): State<AppState>, user: CurrentUser, Path(id): P
     if jar.owner_id != user.id {
         return Err(crate::error::AppError::NotFound);
     }
-    let too_big = || bad("No se pudo leer la foto. Elige una de hasta 8 MB.");
+    let too_big = || bad("No se pudo leer la foto. Elige una de hasta 4 MB.");
     let mut photo = None;
     while let Some(field) = form.next_field().await.map_err(|_| too_big())? {
         if field.name() == Some("photo") {

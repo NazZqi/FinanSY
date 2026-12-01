@@ -78,7 +78,37 @@
     if (t.matches("[data-count]")) updateCounter(t);
     refresh(t);
   });
+  // Foto del jarrón: el servidor la deja en 640 px y acepta hasta 4 MB (tope de Vercel),
+  // así que las fotos grandes se achican aquí a 1600 px antes de subirlas.
+  // Si el navegador no puede, se sube tal cual y el servidor avisa si pesa demasiado.
+  const SHRINK_OVER = 3 * 1024 * 1024;
+  async function shrinkPhoto(input) {
+    const file = input.files && input.files[0];
+    if (!file || file.size <= SHRINK_OVER || !window.createImageBitmap || !window.DataTransfer) return;
+    const button = input.form.querySelector("button");
+    if (button) button.disabled = true;
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const blob = await new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.9));
+      if (!blob || blob.size >= file.size) return;
+      const dt = new DataTransfer();
+      dt.items.add(new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }));
+      input.files = dt.files;
+    } catch (_) {
+      // Formato que el navegador no decodifica: se sube el original.
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-shrink]")) shrinkPhoto(e.target);
     // Selectores que guardan solos al elegir (prioridad en «Mis jarrones»).
     if (e.target.matches("[data-autosubmit]")) e.target.form.requestSubmit();
     refresh(e.target);

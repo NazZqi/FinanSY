@@ -303,13 +303,13 @@
     {% if owner %}
       <h3>Foto del jarrón</h3>
       <form method="post" action="/jarrones/{{ jar_id }}/imagen/subir" enctype="multipart/form-data" class="stack" hx-boost="false">
-        <div class="field"><label for="g-photo">Elige una foto</label><input id="g-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></div>
+        <div class="field"><label for="g-photo">Elige una foto</label><input id="g-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-shrink required></div>
         <button class="btn-secondary">Subir foto</button>
       </form>
       {% if !image.is_empty() %}
       <form method="post" action="/jarrones/{{ jar_id }}/imagen/quitar"><button class="link danger">Quitar la foto</button></form>
       {% endif %}
-      <p class="muted small-text">JPG, PNG o WebP de hasta 8 MB. Se reduce y se le quitan los datos de ubicación.</p>
+      <p class="muted small-text">JPG, PNG o WebP de hasta 4 MB (las más grandes se achican al elegirlas). Se reduce y se le quitan los datos de ubicación.</p>
 
       {% if group && !others.is_empty() %}
       <h3>Sacar a alguien</h3>

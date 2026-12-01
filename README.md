@@ -91,6 +91,24 @@ deploy/desplegar.sh qa      # compila y publica en QA
 deploy/desplegar.sh prod    # publica en prod la misma imagen probada en QA
 ```
 
+## Despliegue en Vercel
+
+Vercel detecta el `Dockerfile` de la raíz y corre la imagen con su Container Runtime (beta). El mismo `Dockerfile` sirve para Podman en Cinderlink.
+
+Una sola vez, en el proyecto de Vercel:
+
+1. Importar el repo `NazZqi/FinanSY` (o `vercel link` desde esta carpeta). Framework: *Container* (si no lo detecta: `vercel project update --framework container --yes`).
+2. Variables de entorno de producción: las mismas de la tabla de arriba, más:
+   - `BASE_URL=https://finansy.cinderlink.cl`
+   - `PORT=3000` (el puerto donde escucha la imagen; Vercel usa 80 si no se dice)
+   - `DB_MAX_CONNECTIONS=2` (cada instancia abre su pool contra el session pooler de Supabase)
+3. Dominio `finansy.cinderlink.cl` en *Settings → Domains*. En Cloudflare el registro va **sin proxy** (nube gris), apuntando a lo que indique Vercel.
+4. Revisar que la región de las funciones sea `gru1` (São Paulo, cerca de Supabase `sa-east-1`); `vercel.json` la pide.
+
+`vercel.json` también agenda un cron diario a `/salud` para que Supabase no pause el proyecto.
+
+Límites que afectan a la app: Vercel corta los cuerpos sobre 4,5 MB, por eso la foto del jarrón acepta hasta 4 MB y el navegador achica antes las más grandes (`static/app.js`).
+
 ## Licencia
 
 MIT. Ver `LICENSE`.
